@@ -5,7 +5,7 @@ Juego tipo *Breakout* en **Godot 4** conectado a una **base de datos SQLite**, c
 que hace el jugador.
 
 > **Práctica 4 — Conexión a una base de datos** · **Práctica 6 — Controles táctiles (móvil)**
-> Alumno: *José Luis David Bonilla Carranza*
+> Alumnos: *Raúl Eduardo López Torres · Nayeli Berrospe Barajas · Bryan Alejandro Castillo Rocha*
 
 ---
 

@@ -73,9 +73,16 @@ func popup(text: String, at: Vector2, color: Color = Color(1, 1, 1), font_size: 
 	label.add_theme_constant_override("shadow_offset_y", 2)
 	label.add_theme_font_size_override("font_size", font_size)
 	add_child(label)
-	label.global_position = at + Vector2(-20.0, -14.0)
+
+	# El popup se mantiene dentro de la pantalla: con texto largo junto a los
+	# bordes (palas de los extremos) antes se cortaba.
+	var inicio: Vector2 = at + Vector2(-20.0, -14.0)
+	var ancho: float = label.get_minimum_size().x
+	inicio.x = clampf(inicio.x, 8.0, maxf(8.0, 1280.0 - ancho - 8.0))
+	label.global_position = inicio
+
 	var tween: Tween = create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(label, "global_position", at + Vector2(-20.0, -60.0), 0.7)
+	tween.tween_property(label, "global_position", inicio + Vector2(0.0, -46.0), 0.7)
 	tween.tween_property(label, "modulate:a", 0.0, 0.7)
 	tween.chain().tween_callback(label.queue_free)

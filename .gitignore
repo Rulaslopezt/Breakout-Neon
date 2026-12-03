@@ -8,6 +8,9 @@ build/
 *.exe
 *.pck
 
+# Capturas de pantalla generadas con F12 (van a itch.io, no al repositorio)
+capturas/
+
 # Python (servidor de la base de datos)
 __pycache__/
 *.pyc

@@ -20,6 +20,7 @@ config/icon="res://assets/icons/app_icon.png"
 GameData="*res://scripts/game_data.gd"
 Sfx="*res://scripts/sfx.gd"
 Leaderboard="*res://scripts/leaderboard.gd"
+Capturas="*res://scripts/capturas.gd"
 
 [display]
 

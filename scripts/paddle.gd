@@ -14,6 +14,14 @@ var base_scale: Vector2 = Vector2.ONE
 var _squash_tween: Tween = null
 var current_width: float = 120.0
 
+# --- Control con ratón (PC / navegador) -----------------------------------
+# El ratón mueve la pala mientras se use; al pulsar teclado o mando deja de
+# seguir al puntero. Se ignora si la capa táctil está visible, para no pelear
+# con el joystick virtual en pantallas táctiles.
+const MOUSE_LERP: float = 24.0
+var _mouse_active: bool = false
+var _mouse_target_x: float = 0.0
+
 
 func _ready() -> void:
 	base_scale = scale
@@ -26,17 +34,59 @@ func _process(delta: float) -> void:
 		_magnetize_powerups(delta)
 
 
-# Movimiento horizontal con límites en los bordes de la pantalla
-func _physics_process(_delta: float) -> void:
+# Movimiento horizontal con límites en los bordes de la pantalla.
+# La pala puede moverse con teclado, mando (Input Map) o ratón (PC / navegador).
+func _physics_process(delta: float) -> void:
 	if frozen:
 		return
 
-	var move_dir: float = Input.get_axis("move_left", "move_right")
-	velocity.x = move_dir * speed
-	move_and_slide()
-
 	var half_w: float = half_width()
+	if _mouse_active:
+		# El ratón lleva la pala: se interpola para que el movimiento sea suave.
+		var objetivo: float = clampf(_mouse_target_x, 32.0 + half_w, 1280.0 - 32.0 - half_w)
+		var factor: float = clampf(MOUSE_LERP * delta, 0.0, 1.0)
+		global_position.x = lerpf(global_position.x, objetivo, factor)
+		velocity.x = 0.0
+	else:
+		var move_dir: float = Input.get_axis("move_left", "move_right")
+		velocity.x = move_dir * speed
+		move_and_slide()
+
 	global_position.x = clampf(global_position.x, 32.0 + half_w, 1280.0 - 32.0 - half_w)
+
+
+# Detecta con qué está jugando el jugador: ratón (movimiento o clic) frente a
+# teclado/mando, que desactivan el seguimiento del puntero.
+#
+# Se usa _input (y no _unhandled_input) a propósito: así el ratón se lee ANTES
+# de que los controles de la interfaz (etiquetas del HUD, botones) lo consuman,
+# y el clic nunca se "pierde" al pasar por encima de un Label.
+func _input(event: InputEvent) -> void:
+	if frozen:
+		return
+	if _usar_raton() and (event is InputEventMouseMotion
+			or (event is InputEventMouseButton
+				and event.button_index == MOUSE_BUTTON_LEFT and event.pressed)):
+		_mouse_target_x = get_global_mouse_position().x
+		_mouse_active = true
+	elif event is InputEventKey and event.pressed:
+		_mouse_active = false
+	elif event is InputEventJoypadButton and event.pressed:
+		_mouse_active = false
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.4:
+		_mouse_active = false
+
+
+# El ratón solo controla la pala cuando NO hay controles táctiles en pantalla
+# (así en un móvil o tablet el joystick virtual no entra en conflicto).
+func _usar_raton() -> bool:
+	var escena: Node = get_tree().current_scene
+	if escena == null:
+		return true
+	var tactil: Node = escena.get_node_or_null("TouchControls")
+	if tactil != null and tactil.visible:
+		return false
+	return true
 
 
 func half_width() -> float:
